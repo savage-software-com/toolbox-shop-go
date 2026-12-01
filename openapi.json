@@ -1,0 +1,2067 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Toolbox Shop storefront API",
+    "version": "1.0.0",
+    "description": "Everything a storefront needs to sell through Shop, per channel: what it sells, a price for this buyer, an order and its payment page, and the customer's own page (sign in by mail, subscriptions, invoices).\n\nAmounts are in euro cents, times in RFC 3339 (UTC). Every request sends a key of the channel as `Authorization: Bearer …`. A public key (`shop_pk_`) works only from the channel's own sites, in a browser; a secret key (`shop_sk_`) works only from a server, and is needed for the customer's part. Paying never happens at the storefront: an order gives the address of the provider's payment page.\n\nChanges that would break a storefront come in /api/v2.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://shop.savage-software.com/api/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Offers"
+    },
+    {
+      "name": "Orders"
+    },
+    {
+      "name": "Customers"
+    },
+    {
+      "name": "Customer page"
+    }
+  ],
+  "security": [
+    {
+      "key": []
+    }
+  ],
+  "paths": {
+    "/offers": {
+      "get": {
+        "operationId": "listOffers",
+        "summary": "What the channel sells",
+        "description": "The channel of the key and its active offers, with prices without VAT and with Dutch VAT.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The channel and its offers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Offers"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          }
+        },
+        "tags": [
+          "Offers"
+        ]
+      }
+    },
+    "/offers/{product}": {
+      "get": {
+        "operationId": "getOffer",
+        "summary": "One product on offer",
+        "description": "A product the channel sells, by its code; also one of a category on offer.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          },
+          {
+            "name": "product",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The product's code."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The product.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Offer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "tags": [
+          "Offers"
+        ]
+      }
+    },
+    "/quotes": {
+      "post": {
+        "operationId": "createQuote",
+        "summary": "What an order would cost",
+        "description": "The price for this buyer now: the discount of a code, and the VAT after checking the VAT number at VIES. Problems lists what would make the order fail.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The price.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderInput"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/orders": {
+      "post": {
+        "operationId": "createOrder",
+        "summary": "Begin an order",
+        "description": "Begins an order and gives where the customer goes next: the provider's payment page, or (for Gratis) the thank-you page. Shop never takes card details itself.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The order is begun.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderStarted"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "409": {
+            "description": "not_selling: the channel takes no payments yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderInput"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/orders/{id}": {
+      "get": {
+        "operationId": "getOrder",
+        "summary": "How an order stands",
+        "description": "For the thank-you page: whether the payment came in, and what it led to.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The order's ID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/customers/link": {
+      "post": {
+        "operationId": "requestSignInLink",
+        "summary": "Mail a sign-in link",
+        "description": "Mails the customer a link to the channel's customer page, with ?code=. The answer is the same whether the address is a customer or not. At most three links an hour per address.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Asked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkSent"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "description": "closed: signing in is not possible now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailInput"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Customers"
+        ]
+      }
+    },
+    "/customers/sessions": {
+      "post": {
+        "operationId": "createSession",
+        "summary": "Sign in with the code of a link",
+        "description": "Opens a customer's session with the code of a sign-in link. The code works half an hour, the session a week. Secret key only.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "bad_key, or link: the code no longer works; ask for a new link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeInput"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Customers"
+        ]
+      }
+    },
+    "/customers/sessions/current": {
+      "delete": {
+        "operationId": "deleteSession",
+        "summary": "Sign out",
+        "description": "The storefront forgets the session; Shop keeps nothing of it. Secret key only.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Signed out."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          }
+        },
+        "tags": [
+          "Customers"
+        ]
+      }
+    },
+    "/me": {
+      "get": {
+        "operationId": "getMe",
+        "summary": "The signed-in customer",
+        "description": "The customer with their subscriptions, purchases and invoices at the channel's team.",
+        "security": [
+          {
+            "key": [],
+            "customer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The customer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoSession"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          }
+        },
+        "tags": [
+          "Customer page"
+        ]
+      }
+    },
+    "/me/subscriptions/{id}/cancel": {
+      "post": {
+        "operationId": "cancelSubscription",
+        "summary": "Cancel at the end of the period",
+        "description": "The subscription runs until the end of the period paid for; the customer gets a mail.",
+        "security": [
+          {
+            "key": [],
+            "customer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The subscription's ID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The subscription as it is now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoSession"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "cannot_change: the subscription cannot be changed now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Customer page"
+        ]
+      }
+    },
+    "/me/subscriptions/{id}/resume": {
+      "post": {
+        "operationId": "resumeSubscription",
+        "summary": "Go on after all",
+        "description": "Undoes a cancellation before the end of the period.",
+        "security": [
+          {
+            "key": [],
+            "customer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The subscription's ID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The subscription as it is now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoSession"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "cannot_change: the subscription cannot be changed now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Customer page"
+        ]
+      }
+    },
+    "/me/subscriptions/{id}/change": {
+      "get": {
+        "operationId": "getChangeOptions",
+        "summary": "What a subscription can change to",
+        "description": "The products it can change to; with product and term, also what that change does.",
+        "security": [
+          {
+            "key": [],
+            "customer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The subscription's ID."
+          },
+          {
+            "name": "product",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "term",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "month",
+                "year"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The options.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeOptions"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoSession"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "description": "no_change: that change is not possible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Customer page"
+        ]
+      },
+      "post": {
+        "operationId": "changeSubscription",
+        "summary": "Change to another package or term",
+        "description": "Bigger with the same term at once, the difference paid now; smaller, or another term, at the end of the period. When the team uses more than the smaller package allows, nothing changes: does_not_fit with misfits.",
+        "security": [
+          {
+            "key": [],
+            "customer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The subscription's ID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What the change does.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangePlan"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoSession"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "description": "no_change, or does_not_fit with misfits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeInput"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Customer page"
+        ]
+      }
+    },
+    "/me/subscriptions/{id}/change/cancel": {
+      "post": {
+        "operationId": "cancelChange",
+        "summary": "Undo a planned change",
+        "description": "Lets go of a change planned for the end of the period.",
+        "security": [
+          {
+            "key": [],
+            "customer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The subscription's ID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The subscription as it is now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoSession"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "tags": [
+          "Customer page"
+        ]
+      }
+    },
+    "/me/payment-method": {
+      "post": {
+        "operationId": "paymentMethodPage",
+        "summary": "Change how the customer pays",
+        "description": "The provider's page where the customer changes their payment method; it sends them back to the channel's customer page.",
+        "security": [
+          {
+            "key": [],
+            "customer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentMethodPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoSession"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          }
+        },
+        "tags": [
+          "Customer page"
+        ]
+      }
+    },
+    "/me/invoices/{id}/pdf": {
+      "get": {
+        "operationId": "getInvoicePDF",
+        "summary": "An invoice as PDF",
+        "description": "One of the customer's invoices or credit notes, made by Flow.",
+        "security": [
+          {
+            "key": [],
+            "customer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Language"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The invoice's ID (Invoice.id)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PDF.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoSession"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/Failed"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "tags": [
+          "Customer page"
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "key": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A key of the channel: shop_pk_… (public) or shop_sk_… (secret)."
+      },
+      "customer": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Shop-Customer",
+        "description": "The session of a signed-in customer (POST /customers/sessions)."
+      }
+    },
+    "parameters": {
+      "Language": {
+        "name": "Accept-Language",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "nl",
+            "en",
+            "it"
+          ]
+        },
+        "description": "The language of names and messages; Dutch without it."
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "bad_json: the body is no JSON Shop understands, or has fields it does not know.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "bad_key: no key, or one that is wrong or revoked.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "origin: a public key from a site not on the channel's list; secret_in_browser: a secret key sent from a browser (revoke it); secret_key: this needs a secret key.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "not_found.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Invalid": {
+        "description": "invalid: fields says per field what is wrong.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "TooMany": {
+        "description": "too_many: too many requests; see Retry-After.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Seconds to wait."
+          }
+        }
+      },
+      "Failed": {
+        "description": "failed: Shop could not do it now; the message holds a request ID.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "NoSession": {
+        "description": "session: the customer is not (or no longer) signed in.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "A code to act on, such as bad_key, invalid, not_found or does_not_fit."
+          },
+          "message": {
+            "type": "string",
+            "description": "A sentence for the person, in the language asked (Accept-Language)."
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "For invalid: per field of the request, what is wrong."
+          },
+          "misfits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For does_not_fit: what the team uses more of than the package allows."
+          }
+        },
+        "required": [
+          "error",
+          "message"
+        ],
+        "additionalProperties": false,
+        "description": "A request that did not go."
+      },
+      "Channel": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "The channel's name in addresses."
+          },
+          "name": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string",
+            "format": "uri"
+          },
+          "terms_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The channel's terms of sale, to link at the order form."
+          },
+          "selling": {
+            "type": "boolean",
+            "description": "False while the channel takes no payments yet."
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "selling"
+        ],
+        "additionalProperties": false,
+        "description": "The channel the key is of."
+      },
+      "Price": {
+        "type": "object",
+        "properties": {
+          "term": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year",
+              "once"
+            ],
+            "description": "month and year for a subscription, once for a purchase paid once."
+          },
+          "cents": {
+            "type": "integer",
+            "description": "The price of a term without VAT, in euro cents."
+          },
+          "vat_percent": {
+            "type": "integer",
+            "description": "The Dutch VAT a business in the Netherlands or a private person in the EU pays on top."
+          },
+          "cents_with_vat": {
+            "type": "integer",
+            "description": "The price with that VAT."
+          }
+        },
+        "required": [
+          "term",
+          "cents",
+          "vat_percent",
+          "cents_with_vat"
+        ],
+        "additionalProperties": false
+      },
+      "Grant": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "description": "A tool of the Toolbox: flow, agenda, track, social or catalog."
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Per limit (people, projects, …) how many; -1 means no limit."
+          }
+        },
+        "required": [
+          "tool",
+          "limits"
+        ],
+        "additionalProperties": false,
+        "description": "What a Toolbox package gives in one tool."
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "description": "The category with its parents, such as Software › Navigation."
+          }
+        },
+        "required": [
+          "id",
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "Offer": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string",
+            "description": "The product's code in Catalog. Absent for a category offer."
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name in the language asked."
+          },
+          "names": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The name per language (nl, en, it)."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "subscription",
+              "once",
+              "free"
+            ],
+            "description": "subscription, once (paid once) or free."
+          },
+          "buyers": {
+            "type": "string",
+            "enum": [
+              "business",
+              "everyone"
+            ],
+            "description": "Who may buy: businesses, or everyone (also private persons)."
+          },
+          "delivery": {
+            "type": "string",
+            "enum": [
+              "toolbox",
+              "manual"
+            ],
+            "description": "toolbox: access in Account; manual: the team delivers it."
+          },
+          "trial_days": {
+            "type": "integer",
+            "description": "Days of trial with a yearly subscription; absent without a trial."
+          },
+          "trial_card": {
+            "type": "boolean",
+            "description": "True when the trial asks for a card."
+          },
+          "people": {
+            "type": "integer",
+            "description": "How many people a Toolbox package lets in."
+          },
+          "grants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Grant"
+            }
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Price"
+            },
+            "description": "One price per term on offer."
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "buyers",
+          "delivery"
+        ],
+        "additionalProperties": false,
+        "description": "What a channel sells: a product with its prices, or every product of a category (prices then per product)."
+      },
+      "Offers": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Offer"
+            }
+          }
+        },
+        "required": [
+          "channel",
+          "offers"
+        ],
+        "additionalProperties": false
+      },
+      "OrderInput": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string",
+            "description": "The product's code."
+          },
+          "term": {
+            "type": "string",
+            "enum": [
+              "",
+              "month",
+              "year",
+              "once"
+            ],
+            "description": "month or year for a subscription; empty for a purchase paid once."
+          },
+          "discount_code": {
+            "type": "string"
+          },
+          "buyer": {
+            "type": "string",
+            "enum": [
+              "",
+              "business",
+              "person"
+            ],
+            "description": "business (the default) or person."
+          },
+          "company": {
+            "type": "string",
+            "description": "The business's name; for a person, empty."
+          },
+          "registration": {
+            "type": "string",
+            "description": "The chamber of commerce number (KvK for the Netherlands)."
+          },
+          "vat_number": {
+            "type": "string",
+            "description": "The VAT number; checked at VIES."
+          },
+          "street": {
+            "type": "string"
+          },
+          "postcode": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2, such as NL or IT."
+          },
+          "contact_name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "accept_terms": {
+            "type": "boolean",
+            "description": "The buyer accepted the channel's terms."
+          },
+          "waiver": {
+            "type": "boolean",
+            "description": "A private person waived the right of withdrawal for a delivery that starts at once."
+          },
+          "trial": {
+            "type": "boolean",
+            "description": "Start with the trial of the offer, when it has one."
+          },
+          "after_free": {
+            "type": "boolean",
+            "description": "The order follows a year of Gratis: the payment starts when Gratis ends."
+          }
+        },
+        "required": [
+          "product"
+        ],
+        "additionalProperties": false,
+        "description": "An order, or the question what one costs (POST /quotes)."
+      },
+      "Quote": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year",
+              "once"
+            ],
+            "description": "month and year for a subscription, once for a purchase paid once."
+          },
+          "cents": {
+            "type": "integer",
+            "description": "The price without VAT."
+          },
+          "discount_code": {
+            "type": "string"
+          },
+          "discount": {
+            "type": "string",
+            "description": "What the discount is, in words."
+          },
+          "discount_cents": {
+            "type": "integer"
+          },
+          "vat_mode": {
+            "type": "string",
+            "enum": [
+              "nl",
+              "reverse",
+              "outside"
+            ],
+            "description": "nl: Dutch VAT; reverse: reverse charge; outside: no VAT outside the EU."
+          },
+          "vat_percent": {
+            "type": "integer"
+          },
+          "vat_valid": {
+            "type": "boolean",
+            "description": "The VAT number is valid at VIES."
+          },
+          "vat_cents": {
+            "type": "integer"
+          },
+          "total_cents": {
+            "type": "integer",
+            "description": "What the buyer pays now."
+          },
+          "problems": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per field, what does not hold yet; the order would be refused."
+          }
+        },
+        "required": [
+          "product",
+          "term",
+          "cents",
+          "discount_cents",
+          "vat_percent",
+          "vat_valid",
+          "vat_cents",
+          "total_cents"
+        ],
+        "additionalProperties": false,
+        "description": "What an order would cost this buyer now."
+      },
+      "OrderStarted": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "string",
+            "description": "The order's ID, for GET /orders/{id}."
+          },
+          "next": {
+            "type": "string",
+            "enum": [
+              "pay",
+              "done"
+            ],
+            "description": "pay: send the customer to url; done: nothing to pay (Gratis), go to url."
+          },
+          "provider": {
+            "type": "string",
+            "description": "Who takes the payment, such as stripe."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where the customer goes now."
+          }
+        },
+        "required": [
+          "order",
+          "next",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "OrderState": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "subscription",
+              "once",
+              "free"
+            ]
+          },
+          "term": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year",
+              "once"
+            ],
+            "description": "month and year for a subscription, once for a purchase paid once."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "",
+              "pending",
+              "trial",
+              "free",
+              "active",
+              "past_due",
+              "canceling",
+              "ended",
+              "paid",
+              "delivered"
+            ],
+            "description": "The status of the subscription or purchase it led to; empty while the payment is on its way."
+          },
+          "paid": {
+            "type": "boolean",
+            "description": "It went through: paid, or begun (Gratis, a trial)."
+          },
+          "toolbox": {
+            "type": "boolean",
+            "description": "It gives access in Account."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "order",
+          "product",
+          "name",
+          "kind",
+          "term",
+          "status",
+          "paid",
+          "toolbox",
+          "created_at"
+        ],
+        "additionalProperties": false
+      },
+      "LinkSent": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "boolean",
+            "description": "Always true: the answer is the same whether the address is a customer or not."
+          }
+        },
+        "required": [
+          "sent"
+        ],
+        "additionalProperties": false
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "type": "string",
+            "description": "Send it back in the header Shop-Customer. Keep it on the server, or in a cookie scripts cannot read."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "session",
+          "expires_at"
+        ],
+        "additionalProperties": false
+      },
+      "Customer": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "business",
+              "person"
+            ]
+          },
+          "company": {
+            "type": "string"
+          },
+          "contact_name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "company",
+          "contact_name",
+          "email",
+          "country"
+        ],
+        "additionalProperties": false
+      },
+      "PendingChange": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year",
+              "once"
+            ],
+            "description": "month and year for a subscription, once for a purchase paid once."
+          },
+          "cents": {
+            "type": "integer"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the change takes effect."
+          }
+        },
+        "required": [
+          "product",
+          "name",
+          "term",
+          "cents",
+          "at"
+        ],
+        "additionalProperties": false,
+        "description": "A change planned for the end of the period."
+      },
+      "Subscription": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year",
+              "once"
+            ],
+            "description": "month and year for a subscription, once for a purchase paid once."
+          },
+          "cents": {
+            "type": "integer",
+            "description": "The price of a period without VAT."
+          },
+          "vat_percent": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "trial",
+              "free",
+              "active",
+              "past_due",
+              "canceling",
+              "ended"
+            ]
+          },
+          "free": {
+            "type": "boolean",
+            "description": "A year of Gratis, without a payment."
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The end of the period paid for, exclusive."
+          },
+          "cancel_at_period_end": {
+            "type": "boolean"
+          },
+          "discount_code": {
+            "type": "string"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pending": {
+            "$ref": "#/components/schemas/PendingChange"
+          }
+        },
+        "required": [
+          "id",
+          "product",
+          "name",
+          "term",
+          "cents",
+          "vat_percent",
+          "status",
+          "free",
+          "cancel_at_period_end",
+          "started_at"
+        ],
+        "additionalProperties": false
+      },
+      "Purchase": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "total_cents": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "delivered"
+            ]
+          },
+          "paid_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "delivered_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "delivery_note": {
+            "type": "string",
+            "description": "What the team wrote when it delivered, such as a licence code."
+          }
+        },
+        "required": [
+          "id",
+          "product",
+          "name",
+          "total_cents",
+          "status",
+          "paid_at"
+        ],
+        "additionalProperties": false
+      },
+      "Invoice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "For GET /me/invoices/{id}/pdf."
+          },
+          "number": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cents": {
+            "type": "integer"
+          },
+          "what": {
+            "type": "string"
+          },
+          "credit": {
+            "type": "boolean",
+            "description": "A credit note."
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "date",
+          "cents",
+          "what",
+          "credit"
+        ],
+        "additionalProperties": false
+      },
+      "Me": {
+        "type": "object",
+        "properties": {
+          "customer": {
+            "$ref": "#/components/schemas/Customer"
+          },
+          "subscriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Subscription"
+            }
+          },
+          "purchases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Purchase"
+            }
+          },
+          "invoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Invoice"
+            }
+          },
+          "change_payment_method": {
+            "type": "boolean",
+            "description": "The customer can change how they pay (POST /me/payment-method)."
+          }
+        },
+        "required": [
+          "customer",
+          "subscriptions",
+          "purchases",
+          "invoices",
+          "change_payment_method"
+        ],
+        "additionalProperties": false
+      },
+      "ChangePlan": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year",
+              "once"
+            ],
+            "description": "month and year for a subscription, once for a purchase paid once."
+          },
+          "now": {
+            "type": "boolean",
+            "description": "True: at once, the difference paid now. False: at the end of the period (at)."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cents": {
+            "type": "integer",
+            "description": "The new price of a period without VAT."
+          },
+          "diff_cents": {
+            "type": "integer",
+            "description": "What is paid now for the rest of the period."
+          },
+          "discount_code": {
+            "type": "string"
+          },
+          "keeps_discount": {
+            "type": "boolean"
+          },
+          "fits": {
+            "type": "boolean",
+            "description": "False when the team uses more than the package allows; misfits say what."
+          },
+          "misfits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "product",
+          "name",
+          "term",
+          "now",
+          "cents",
+          "diff_cents",
+          "keeps_discount",
+          "fits"
+        ],
+        "additionalProperties": false,
+        "description": "What a change does."
+      },
+      "ChangeOptions": {
+        "type": "object",
+        "properties": {
+          "subscription": {
+            "$ref": "#/components/schemas/Subscription"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Offer"
+            },
+            "description": "The products the subscription can change to."
+          },
+          "plan": {
+            "$ref": "#/components/schemas/ChangePlan"
+          }
+        },
+        "required": [
+          "subscription",
+          "options"
+        ],
+        "additionalProperties": false
+      },
+      "ChangeInput": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year"
+            ]
+          }
+        },
+        "required": [
+          "product",
+          "term"
+        ],
+        "additionalProperties": false
+      },
+      "EmailInput": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "CodeInput": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The code of the sign-in link (?code=…)."
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentMethodPage": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The provider's page; it sends the customer back to the channel's customer page."
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

@@ -11,8 +11,8 @@ go get github.com/savage-software-com/toolbox-shop-go
 ```
 
 There is no other dependency than Go's standard library, from Go 1.24.
-Clients for PHP and JavaScript, which follow the same contract, are on
-their way: toolbox-shop-php and toolbox-shop-js.
+Clients for PHP and JavaScript follow the same contract (`openapi.json`):
+toolbox-shop-php and toolbox-shop-js.
 
 ## Keys
 

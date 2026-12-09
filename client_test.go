@@ -115,8 +115,20 @@ func TestOffersQuoteAndOrder(t *testing.T) {
 	gratis := order()
 	gratis.Product, gratis.Term, gratis.Email = "toolbox-gratis", "", "free@bakkerij.test"
 
-	if started, err = c.CreateOrder(t.Context(), gratis); err != nil || started.Next != shop.NextDone {
+	if started, err = c.CreateOrder(t.Context(), gratis); err != nil || started.Next != shop.NextCheckMail {
 		t.Fatalf("Gratis %+v, %v", started, err)
+	}
+
+	if state, _ = c.Order(t.Context(), started.Order); state.Paid {
+		t.Fatalf("Gratis before the click in the mail %+v", state)
+	}
+
+	if !srv.Pay(started.Order) {
+		t.Fatal("the click in the mail")
+	}
+
+	if state, _ = c.Order(t.Context(), started.Order); !state.Paid || state.Status != shop.StatusFree {
+		t.Fatalf("Gratis after the click in the mail %+v", state)
 	}
 
 	srv.Channel.Selling = false

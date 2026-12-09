@@ -1046,7 +1046,7 @@
         }
       },
       "Forbidden": {
-        "description": "origin: a public key from a site not on the channel's list; secret_in_browser: a secret key sent from a browser (revoke it); secret_key: this needs a secret key.",
+        "description": "origin: a public key from a site not on the channel's list; secret_in_browser: a secret key sent from a browser (revoke it); secret_key: this needs a secret key; ended: the team's access to Shop has ended, so it sells nothing more.",
         "content": {
           "application/json": {
             "schema": {
@@ -1218,14 +1218,14 @@
         "properties": {
           "tool": {
             "type": "string",
-            "description": "A tool of the Toolbox: flow, agenda, track, social or catalog."
+            "description": "A tool of the Toolbox: flow, agenda, track, social, catalog, camp or shop."
           },
           "limits": {
             "type": "object",
             "additionalProperties": {
               "type": "integer"
             },
-            "description": "Per limit (people, projects, …) how many; -1 means no limit."
+            "description": "Per limit (people, projects, channels, orders a month, …) how many; -1 means no limit."
           }
         },
         "required": [
@@ -1308,7 +1308,7 @@
           },
           "people": {
             "type": "integer",
-            "description": "How many people a Toolbox package lets in."
+            "description": "How many people a Toolbox package lets in; -1 means no limit."
           },
           "grants": {
             "type": "array",
@@ -1520,9 +1520,10 @@
             "type": "string",
             "enum": [
               "pay",
+              "check_mail",
               "done"
             ],
-            "description": "pay: send the customer to url; done: nothing to pay (Gratis), go to url."
+            "description": "pay: send the customer to url; check_mail: Gratis, which begins only after the click on the link mailed to the customer (one visitor holds at most three that wait; a fourth answers 429 too_many), go to url; done: nothing to pay, go to url."
           },
           "provider": {
             "type": "string",

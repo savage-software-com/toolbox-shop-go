@@ -16,6 +16,9 @@ const (
 	CodeSecretInBrowser = "secret_in_browser"
 	// CodeSecretKey: this needs the channel's secret key.
 	CodeSecretKey = "secret_key"
+	// CodeEnded: the team's access to Shop has ended, so it sells nothing
+	// more.
+	CodeEnded = "ended"
 	// CodeBadJSON: Shop did not understand the request.
 	CodeBadJSON = "bad_json"
 	// CodeInvalid: Fields says per field what is wrong.

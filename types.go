@@ -163,8 +163,11 @@ type Quote struct {
 const (
 	// NextPay sends the customer to the provider's payment page.
 	NextPay = "pay"
-	// NextDone has nothing to pay (Gratis): on to the thank-you page.
+	// NextDone has nothing to pay: on to the thank-you page.
 	NextDone = "done"
+	// NextCheckMail is Gratis, which begins only after the customer clicks
+	// the link Shop mailed: on to the thank-you page, which says so.
+	NextCheckMail = "check_mail"
 )
 
 // OrderStarted is an order begun: send the customer to URL.

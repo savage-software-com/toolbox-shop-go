@@ -162,7 +162,8 @@ func (s *Server) Code(email string) string {
 }
 
 // Pay pays the order, as the provider would: the customer, the
-// subscription or purchase, and an invoice. It reports whether there was
+// subscription or purchase, and an invoice. For Gratis it is the click on
+// the link in Shop's mail, which begins it. It reports whether there was
 // such an order not paid yet.
 func (s *Server) Pay(orderID string) bool {
 	s.mu.Lock()

@@ -167,9 +167,10 @@ func (s *Server) createOrder(w http.ResponseWriter, r *http.Request) {
 	s.orders[id] = ord
 
 	if o.Kind == shop.KindFree {
-		s.complete(ord)
+		// As at Shop, Gratis begins only after the click on the link in
+		// its mail: Pay stands in for that click.
 		writeJSON(w, http.StatusCreated, shop.OrderStarted{
-			Order: id, Next: shop.NextDone,
+			Order: id, Next: shop.NextCheckMail,
 			URL: s.Channel.Website + "/thanks?order=" + id,
 		})
 

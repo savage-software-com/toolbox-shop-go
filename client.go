@@ -49,8 +49,9 @@ func WithHTTPClient(h *http.Client) Option {
 }
 
 // WithDefaultLanguage is the language of names and messages when a request
-// does not ask for one (WithLanguage): nl, en or it. Shop's own default is
-// nl.
+// does not ask for one (WithLanguage), such as da. The products' names come
+// in it when the team has it (chosen at Account), otherwise in the team's
+// main language; Shop's own messages in nl, en or it, otherwise in Dutch.
 func WithDefaultLanguage(lang string) Option {
 	return func(c *Client) { c.language = lang }
 }
@@ -87,8 +88,8 @@ func (c *Client) Secret() bool { return strings.HasPrefix(c.key, "shop_sk_") }
 
 type languageKey struct{}
 
-// WithLanguage asks for names and messages in lang (nl, en or it) for the
-// requests made with ctx.
+// WithLanguage asks for names and messages in lang, such as da, for the
+// requests made with ctx (see WithDefaultLanguage).
 func WithLanguage(ctx context.Context, lang string) context.Context {
 	return context.WithValue(ctx, languageKey{}, lang)
 }

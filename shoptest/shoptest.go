@@ -336,13 +336,18 @@ func readJSON(w http.ResponseWriter, r *http.Request, v any) bool {
 	return true
 }
 
+// lang is the language r asks for, as its first tag (da of da-DK); Dutch
+// without one.
 func lang(r *http.Request) string {
-	l := r.Header.Get("Accept-Language")
-	if l == "en" || l == "it" {
-		return l
+	l, _, _ := strings.Cut(r.Header.Get("Accept-Language"), ",")
+	l, _, _ = strings.Cut(l, ";")
+	l, _, _ = strings.Cut(strings.ToLower(strings.TrimSpace(l)), "-")
+
+	if l == "" {
+		return "nl"
 	}
 
-	return "nl"
+	return l
 }
 
 // named is o with its name in the language of r.

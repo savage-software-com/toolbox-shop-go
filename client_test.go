@@ -63,6 +63,17 @@ func TestOffersQuoteAndOrder(t *testing.T) {
 		t.Fatalf("the price of a year: %+v", p)
 	}
 
+	// A team with Danish customers: any language of the team, such as da.
+	srv.Offers[1].Names["da"] = "Toolbox · Lille team"
+
+	if o, err := c.Offer(
+		shop.WithLanguage(t.Context(), "da-DK"),
+		"toolbox-small",
+	); err != nil ||
+		o.Name != "Toolbox · Lille team" {
+		t.Fatalf("in Danish: %+v, %v", o, err)
+	}
+
 	if _, err := c.Offer(t.Context(), "nothing"); !shop.IsCode(err, shop.CodeNotFound) {
 		t.Fatalf("an unknown product: %v", err)
 	}

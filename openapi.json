@@ -1014,14 +1014,9 @@
         "in": "header",
         "required": false,
         "schema": {
-          "type": "string",
-          "enum": [
-            "nl",
-            "en",
-            "it"
-          ]
+          "type": "string"
         },
-        "description": "The language of names and messages; Dutch without it."
+        "description": "The language of the products' names: one of the team's languages (chosen at Account), otherwise its main language; Content-Language says which. Shop's own messages are in nl, en or it, otherwise Dutch."
       }
     },
     "responses": {

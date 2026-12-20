@@ -33,7 +33,8 @@ browser; revoke such a key at once.
 ```go
 client, err := shop.New(os.Getenv("SHOP_SECRET_KEY"))
 
-// What the channel sells, in the visitor's language (nl, en or it).
+// What the channel sells, with names in the visitor's language when the team has it
+// (any language chosen at Account, such as da); Shop's messages in nl, en or it.
 offers, err := client.Offers(shop.WithLanguage(ctx, "it"))
 for _, o := range offers.Offers {
 	if p, ok := o.PriceFor(shop.Year); ok {
